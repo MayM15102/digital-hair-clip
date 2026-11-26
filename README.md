@@ -10,7 +10,7 @@ The system is built around the **LILYGO T-Display S3**, an ESP32-S3-based microc
 
 The device uses an ESP32-S3 microcontroller to control the display, process button inputs, and execute the programmed animations.
 
-Its primary features include:
+Its primary features include;
 
 - **Five Mood Modes:** Users can select between Happy, Relaxed, Sad, Nervous, and Calm.
 - **Color-Coded Interface:** Each mood is assigned a distinct pastel background color to make the selected mode visually recognizable.
