@@ -1,0 +1,132 @@
+
+#include <TFT_eSPI.h>
+
+TFT_eSPI tft = TFT_eSPI();
+TFT_eSprite frame = TFT_eSprite(&tft);
+
+const int BUTTON_NEXT = 14;
+const int BUTTON_PREVIOUS = 0;
+
+const int SCREEN_WIDTH = 320;
+const int SCREEN_HEIGHT = 170;
+
+const int TEXT_SIZE = 6;
+const int TEXT_GAP = 15;
+
+int currentMood = 0;
+int textX = 0;
+int textWidth = 0;
+
+const char* moods[] = {
+  "HAPPY <3",
+  "RELAXED <3",
+  "SAD <3",
+  "NERVOUS <3",
+  "CALM <3"
+};
+
+uint16_t moodColors[] = {
+  0xFFDA,
+  0xC7F0,
+  0xBDF7,
+  0xFBAA,
+  0xDDBB
+};
+
+bool lastNextState = HIGH;
+bool lastPreviousState = HIGH;
+
+unsigned long lastButtonTime = 0;
+unsigned long lastAnimationTime = 0;
+
+void setupMood() {
+  frame.setTextSize(TEXT_SIZE);
+  textWidth = frame.textWidth(moods[currentMood]);
+  textX = SCREEN_WIDTH;
+}
+
+void drawFrame() {
+  frame.fillSprite(moodColors[currentMood]);
+
+  frame.setTextColor(TFT_BLACK);
+  frame.setTextSize(TEXT_SIZE);
+  frame.setTextWrap(false);
+
+  int textY = (SCREEN_HEIGHT - (8 * TEXT_SIZE)) / 2;
+
+  for (int x = textX; x < SCREEN_WIDTH; x += textWidth + TEXT_GAP) {
+    frame.setCursor(x, textY);
+    frame.print(moods[currentMood]);
+  }
+
+  for (int x = textX - textWidth - TEXT_GAP;
+       x + textWidth > 0;
+       x -= textWidth + TEXT_GAP) {
+    frame.setCursor(x, textY);
+    frame.print(moods[currentMood]);
+  }
+
+  frame.pushSprite(0, 0);
+}
+
+void setup() {
+
+  // Turn on the display power circuit
+  pinMode(15, OUTPUT);
+  digitalWrite(15, HIGH);
+
+  tft.init();
+  tft.setRotation(1);
+
+  pinMode(BUTTON_NEXT, INPUT_PULLUP);
+  pinMode(BUTTON_PREVIOUS, INPUT_PULLUP);
+
+  frame.setColorDepth(16);
+
+  if (frame.createSprite(SCREEN_WIDTH, SCREEN_HEIGHT) == nullptr) {
+    tft.fillScreen(TFT_BLACK);
+    tft.setTextColor(TFT_WHITE);
+    tft.drawString("Sprite memory error", 10, 70);
+    while (true) {
+      delay(100);
+    }
+  }
+
+  setupMood();
+  drawFrame();
+}
+
+void loop() {
+  bool nextState = digitalRead(BUTTON_NEXT);
+  bool previousState = digitalRead(BUTTON_PREVIOUS);
+
+  if (millis() - lastButtonTime > 250) {
+    if (lastNextState == HIGH && nextState == LOW) {
+      currentMood = (currentMood + 1) % 5;
+      setupMood();
+      lastButtonTime = millis();
+    }
+    else if (lastPreviousState == HIGH && previousState == LOW) {
+      currentMood = (currentMood + 4) % 5;
+      setupMood();
+      lastButtonTime = millis();
+    }
+  }
+
+  lastNextState = nextState;
+  lastPreviousState = previousState;
+
+  if (millis() - lastAnimationTime >= 30) {
+    lastAnimationTime = millis();
+
+    textX -= 2;
+
+    int repeatDistance = textWidth + TEXT_GAP;
+
+    if (textX <= -repeatDistance) {
+      textX += repeatDistance;
+    }
+
+    drawFrame();
+  }
+}
