@@ -1,4 +1,4 @@
-# MoodClip: A Wearable Digital Mood Display
+# Mood Display Hair clip 
 
 ## Project Overview
 
@@ -34,13 +34,3 @@ Its primary features include:
 - C++ programming language
 - TFT_eSPI graphics library
 - ESP32-S3 microcontroller platform
-
-## Project Goals
-
-The goal of MoodClip is to explore how wearable electronics can create new ways for people to express themselves. By combining a familiar fashion accessory with interactive digital technology, the project demonstrates how embedded systems can be used in creative, practical, and personalized applications.
-
-Future development includes integrating a rechargeable battery, designing a compact protective enclosure, and refining the physical assembly to make the device comfortable and suitable for everyday wear.
-
-## Innovation
-
-MoodClip combines fashion and technology in a small interactive device. Rather than functioning as a conventional hair accessory, it uses programmable digital content to give the wearer a simple and expressive way to communicate their mood.
